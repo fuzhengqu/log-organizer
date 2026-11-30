@@ -419,9 +419,70 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// Guards typing: each keystroke adds or removes a single character, so any non-digit in the
+    /// resulting text is the one just typed and is refused. Paste is handled separately in
+    /// <see cref="OnTicketPaste"/>, because a whole pasted value must survive its line break.
+    /// </summary>
     private void OnTicketBeforeTextChanging(TextBox sender, TextBoxBeforeTextChangingEventArgs args)
     {
         args.Cancel = args.NewText.Any(static ch => ch is not (>= '0' and <= '9'));
+    }
+
+    /// <summary>
+    /// Handles Ctrl+V and the context-menu Paste. The clipboard often carries the copied line's
+    /// ending or a stray space, so the text is cleaned first: whitespace and invisible characters
+    /// are dropped silently, anything else non-digit, or a result longer than the limit, is refused
+    /// as a whole with a message.
+    /// </summary>
+    private async void OnTicketPaste(object sender, TextControlPasteEventArgs e)
+    {
+        e.Handled = true;
+        if (sender is not TextBox box)
+        {
+            return;
+        }
+
+        var data = Clipboard.GetContent();
+        if (!data.Contains(StandardDataFormats.Text))
+        {
+            return;
+        }
+
+        string clipboardText;
+        try
+        {
+            clipboardText = await data.GetTextAsync();
+        }
+        catch (Exception ex)
+        {
+            ShowStatus($"无法读取剪贴板：{ex.Message}", isError: true);
+            return;
+        }
+
+        var cleaning = TicketNumber.CleanPasted(clipboardText);
+        if (!cleaning.Accepted)
+        {
+            ShowStatus(cleaning.Result switch
+            {
+                TicketNumber.PasteResult.TooLong => $"问题单号最多 {TicketNumber.MaxLength} 位数字，已忽略本次粘贴。",
+                TicketNumber.PasteResult.Empty => "剪贴板里没有可用的数字，已忽略本次粘贴。",
+                _ => "问题单号只能包含 ASCII 数字，已忽略本次粘贴。",
+            }, isError: true);
+            return;
+        }
+
+        var start = Math.Clamp(box.SelectionStart, 0, box.Text.Length);
+        var merged = TicketNumber.MergePaste(box.Text, box.SelectionStart, box.SelectionLength, cleaning.Digits);
+        if (merged is null)
+        {
+            ShowStatus($"问题单号最多 {TicketNumber.MaxLength} 位数字，已忽略本次粘贴。", isError: true);
+            return;
+        }
+
+        box.Text = merged;
+        box.SelectionStart = Math.Min(start + cleaning.Digits.Length, merged.Length);
+        box.SelectionLength = 0;
     }
 
     private void OnTicketTextChanged(object sender, TextChangedEventArgs e)

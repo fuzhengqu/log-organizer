@@ -104,7 +104,8 @@
             <StackPanel Grid.Row="2" Spacing="6">
                 <TextBlock Text="问题单号" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource AppTextBrush}" />
                 <TextBox x:Name="TicketBox" PlaceholderText="输入纯数字单号" MaxLength="24"
-                         BeforeTextChanging="OnTicketBeforeTextChanging" TextChanged="OnTicketTextChanged" />
+                         BeforeTextChanging="OnTicketBeforeTextChanging" TextChanged="OnTicketTextChanged"
+                         Paste="OnTicketPaste" />
             </StackPanel>
             <TextBlock x:Name="StatusText" Grid.Row="3" FontSize="11" Foreground="{ThemeResource AppMutedBrush}"
                        TextTrimming="CharacterEllipsis" MinHeight="16" />
