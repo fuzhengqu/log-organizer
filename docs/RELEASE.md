@@ -6,7 +6,7 @@
 
 ```powershell
 # 1. 改版本号
-#    Directory.Build.props: <Version>0.07</Version>
+#    Directory.Build.props: <Version>0.08</Version>
 
 # 2. 全量构建 + 测试
 dotnet build LogOrganizer.sln -c Release -p:Platform=x64
@@ -28,7 +28,7 @@ tests\LogOrganizer.Core.Tests\bin\Release\net10.0\LogOrganizer.Core.Tests.exe
 | `LogOrganizer-<版本>-win-arm64.exe` | 同上（ARM64） |
 | `SHA256SUMS.txt` | 上面四项的 SHA-256 |
 
-参数：`-SkipArm64` / `-SkipX64` 只打一个架构，`-SkipRedist` 不下载运行库，`-Version 0.07` 覆盖版本号，`-RedistDir` 指定运行库缓存目录。
+参数：`-SkipArm64` / `-SkipX64` 只打一个架构，`-SkipRedist` 不下载运行库，`-Version 0.08` 覆盖版本号，`-RedistDir` 指定运行库缓存目录。
 
 ## 二、走 CI 打一个版本
 
@@ -39,8 +39,8 @@ tests\LogOrganizer.Core.Tests\bin\Release\net10.0\LogOrganizer.Core.Tests.exe
 3. 用 `GITHUB_TOKEN` 创建或更新对应 Release，附上四个文件与 `SHA256SUMS.txt`。
 
 ```powershell
-git tag v0.07
-git push origin v0.07
+git tag v0.08
+git push origin v0.08
 ```
 
 `build.yml` 在每次 push 到 `main` 与 PR 时跑构建、单元测试和两个架构的发布，产物作为 Actions artifact 保存。
