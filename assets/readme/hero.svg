@@ -44,7 +44,7 @@
   <!-- Metadata strip -->
   <g id="metadata" transform="translate(64 300)"
      font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="19" fill="#6B6B74">
-    <text x="0" y="0">v0.06</text>
+    <text x="0" y="0">v0.07</text>
     <text x="96" y="0">·</text>
     <text x="116" y="0">GPL-3.0-only</text>
     <text x="292" y="0">·</text>
@@ -92,7 +92,7 @@
       </g>
       <g transform="translate(20 212)">
         <rect width="384" height="30" rx="8" fill="#FAFAFB" stroke="#ECECEF"/>
-        <text x="12" y="20" font-size="14" fill="#2C2C33">release-0.06-notes.txt</text>
+        <text x="12" y="20" font-size="14" fill="#2C2C33">release-0.07-notes.txt</text>
         <rect x="360" y="6" width="14" height="18" rx="3" fill="none" stroke="#C7C7CE"/>
       </g>
     </g>
