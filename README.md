@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases"><img src="https://img.shields.io/badge/version-0.06-B85C24" alt="版本 0.06"></a>
+  <a href="../../releases"><img src="https://img.shields.io/badge/version-0.07-B85C24" alt="版本 0.07"></a>
   <img src="https://img.shields.io/badge/license-GPL--3.0--only-4B5563" alt="许可证 GPL-3.0-only">
   <img src="https://img.shields.io/badge/platform-Windows%2010%201809%2B%20%7C%2011-4B5563" alt="平台 Windows 10 1809 及以上、Windows 11">
   <img src="https://img.shields.io/badge/arch-x64%20%7C%20arm64-4B5563" alt="架构 x64 与 arm64">
@@ -15,7 +15,7 @@
 **保存到中转目录 → 输入单号 → 点「归档」才移动文件。**
 
 <p align="center">
-  <img src="./assets/readme/proof-board.webp" width="100%" alt="0.06 发布版真实界面：归档窗口（置顶态，图钉垂直）与设置窗口（页脚显示版本 0.06）">
+  <img src="./assets/readme/proof-board.webp" width="100%" alt="0.07 发布版真实界面：归档窗口（置顶态，图钉垂直）与设置窗口（页脚显示版本 0.07）">
 </p>
 
 ## 它解决什么问题
@@ -98,7 +98,7 @@
 
 - 配置：`%APPDATA%\log-organizer\config.json`。旧目录 `%APPDATA%\ticket-file-organizer` 会被自动迁移一次，旧的开机自启项也会清理。
 - 崩溃日志：`%LOCALAPPDATA%\LogOrganizer\crash.log`。
-- 版本号规则：每处发布 +0.01（`0.01 → … → 0.06`），不做跨版本跳跃；重大缺陷或重大功能才允许改变 `0.0x` 之前的数字，并在 `CHANGELOG.md` 说明理由。
+- 版本号规则：每处发布 +0.01（`0.01 → … → 0.07`），不做跨版本跳跃；重大缺陷或重大功能才允许改变 `0.0x` 之前的数字，并在 `CHANGELOG.md` 说明理由。
 - 版本号只有一个来源：根目录 `Directory.Build.props` 的 `<Version>`。
 
 ## 构建
@@ -109,7 +109,7 @@
 # 构建（x64）
 dotnet build LogOrganizer.sln -c Release -p:Platform=x64
 
-# 运行核心单元测试（63 个用例）
+# 运行核心单元测试（84 个用例）
 dotnet test LogOrganizer.sln -c Release -p:Platform=x64
 # 或者直接跑测试可执行文件（等价，且不依赖测试宿主）
 tests\LogOrganizer.Core.Tests\bin\Release\net10.0\LogOrganizer.Core.Tests.exe

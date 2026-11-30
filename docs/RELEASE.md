@@ -6,7 +6,7 @@
 
 ```powershell
 # 1. 改版本号
-#    Directory.Build.props: <Version>0.06</Version>
+#    Directory.Build.props: <Version>0.07</Version>
 
 # 2. 全量构建 + 测试
 dotnet build LogOrganizer.sln -c Release -p:Platform=x64
@@ -28,7 +28,7 @@ tests\LogOrganizer.Core.Tests\bin\Release\net10.0\LogOrganizer.Core.Tests.exe
 | `LogOrganizer-<版本>-win-arm64.exe` | 同上（ARM64） |
 | `SHA256SUMS.txt` | 上面四项的 SHA-256 |
 
-参数：`-SkipArm64` / `-SkipX64` 只打一个架构，`-SkipRedist` 不下载运行库，`-Version 0.06` 覆盖版本号，`-RedistDir` 指定运行库缓存目录。
+参数：`-SkipArm64` / `-SkipX64` 只打一个架构，`-SkipRedist` 不下载运行库，`-Version 0.07` 覆盖版本号，`-RedistDir` 指定运行库缓存目录。
 
 ## 二、走 CI 打一个版本
 
@@ -39,8 +39,8 @@ tests\LogOrganizer.Core.Tests\bin\Release\net10.0\LogOrganizer.Core.Tests.exe
 3. 用 `GITHUB_TOKEN` 创建或更新对应 Release，附上四个文件与 `SHA256SUMS.txt`。
 
 ```powershell
-git tag v0.06
-git push origin v0.06
+git tag v0.07
+git push origin v0.07
 ```
 
 `build.yml` 在每次 push 到 `main` 与 PR 时跑构建、单元测试和两个架构的发布，产物作为 Actions artifact 保存。
@@ -65,7 +65,7 @@ git push origin v0.06
 
 - [ ] `LICENSE`、`SECURITY.md`、`PRIVACY.md`、`THIRD-PARTY-NOTICES.md` 存在且日期/版本正确。
 - [ ] `CHANGELOG.md` 有本次条目，版本号与 tag 一致。
-- [ ] 单元测试全绿（当前 63 个）。
+- [ ] 单元测试全绿（当前 84 个）。
 - [ ] `dotnet list LogOrganizer.sln package --include-transitive --vulnerable` 无输出告警。
 - [ ] 仓库里没有本机路径、个人邮箱、企业信息（见 `docs/security-audit.md`）。
 - [ ] README 视觉素材与版本一致：`assets/readme/proof-board.webp` 里的窗口页脚显示的版本号等于本次版本；`hero.svg` 的版本徽章与元信息同步。
