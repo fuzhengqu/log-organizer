@@ -443,46 +443,50 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        var data = Clipboard.GetContent();
-        if (!data.Contains(StandardDataFormats.Text))
-        {
-            return;
-        }
-
-        string clipboardText;
+        // An exception that escapes an async void event handler is not shown as a dialog: WinUI
+        // stows it and the process dies natively (0xc000027b in Microsoft.UI.Xaml.dll). The
+        // clipboard is shared with every other process and hands out faults of its own
+        // (CLIPBRD_E_CANT_OPEN, E_UNEXPECTED) when it is momentarily busy, so the whole body is
+        // guarded and a failed read only produces a message.
         try
         {
-            clipboardText = await data.GetTextAsync();
+            var data = Clipboard.GetContent();
+            if (!data.Contains(StandardDataFormats.Text))
+            {
+                return;
+            }
+
+            var clipboardText = await data.GetTextAsync();
+
+            var cleaning = TicketNumber.CleanPasted(clipboardText);
+            if (!cleaning.Accepted)
+            {
+                ShowStatus(cleaning.Result switch
+                {
+                    TicketNumber.PasteResult.TooLong => $"问题单号最多 {TicketNumber.MaxLength} 位数字，已忽略本次粘贴。",
+                    TicketNumber.PasteResult.Empty => "剪贴板里没有可用的数字，已忽略本次粘贴。",
+                    _ => "问题单号只能包含 ASCII 数字，已忽略本次粘贴。",
+                }, isError: true);
+                return;
+            }
+
+            var start = Math.Clamp(box.SelectionStart, 0, box.Text.Length);
+            var merged = TicketNumber.MergePaste(box.Text, box.SelectionStart, box.SelectionLength, cleaning.Digits);
+            if (merged is null)
+            {
+                ShowStatus($"问题单号最多 {TicketNumber.MaxLength} 位数字，已忽略本次粘贴。", isError: true);
+                return;
+            }
+
+            box.Text = merged;
+            box.SelectionStart = Math.Min(start + cleaning.Digits.Length, merged.Length);
+            box.SelectionLength = 0;
         }
         catch (Exception ex)
         {
-            ShowStatus($"无法读取剪贴板：{ex.Message}", isError: true);
-            return;
+            CrashLog.Write(ex, "粘贴单号失败");
+            ShowStatus("无法读取剪贴板，请手动输入单号。", isError: true);
         }
-
-        var cleaning = TicketNumber.CleanPasted(clipboardText);
-        if (!cleaning.Accepted)
-        {
-            ShowStatus(cleaning.Result switch
-            {
-                TicketNumber.PasteResult.TooLong => $"问题单号最多 {TicketNumber.MaxLength} 位数字，已忽略本次粘贴。",
-                TicketNumber.PasteResult.Empty => "剪贴板里没有可用的数字，已忽略本次粘贴。",
-                _ => "问题单号只能包含 ASCII 数字，已忽略本次粘贴。",
-            }, isError: true);
-            return;
-        }
-
-        var start = Math.Clamp(box.SelectionStart, 0, box.Text.Length);
-        var merged = TicketNumber.MergePaste(box.Text, box.SelectionStart, box.SelectionLength, cleaning.Digits);
-        if (merged is null)
-        {
-            ShowStatus($"问题单号最多 {TicketNumber.MaxLength} 位数字，已忽略本次粘贴。", isError: true);
-            return;
-        }
-
-        box.Text = merged;
-        box.SelectionStart = Math.Min(start + cleaning.Digits.Length, merged.Length);
-        box.SelectionLength = 0;
     }
 
     private void OnTicketTextChanged(object sender, TextChangedEventArgs e)
